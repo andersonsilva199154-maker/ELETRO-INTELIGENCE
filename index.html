@@ -56,6 +56,15 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  #printArea h2,#printArea h3{color:black!important}
  #printContent{color:black!important}
 }
+
+.plan-canvas{display:flex;flex-wrap:wrap;gap:8px;background:#f8fafc;color:#0f172a;padding:10px;border-radius:9px;min-height:130px;overflow:auto}
+.plan-room{position:relative;flex:1 1 135px;min-width:125px;min-height:115px;border:2px solid #334155;background:#dbeafe;color:#0f172a;padding:8px;border-radius:3px}
+.plan-room strong{font-size:12px}.plan-points{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.plan-point{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#facc15;border:1px solid #92400e;color:#111827;font-size:11px;font-weight:bold}
+.mat-row{display:grid;grid-template-columns:1.3fr .7fr .7fr .8fr;gap:7px;align-items:end;background:#22334e;padding:9px;border-radius:8px;margin:7px 0}
+.mat-row label{font-size:11px;margin:0 0 4px}.mat-row input,.mat-row select{padding:8px;font-size:13px}
+@media(max-width:600px){.mat-row{grid-template-columns:1fr 1fr}.mat-row .mat-name{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -113,9 +122,23 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 Potência total selecionada: <strong>0 W</strong><br><span class="small">0,00 kW • 0 ambientes • 0 equipamentos</span>
 </div>
 <div class="notice">A potência total é uma soma de cargas cadastradas. Ela ainda não representa demanda calculada nem dimensionamento final. Para dimensionar circuitos, condutores e proteções serão necessários dados adicionais, como método de instalação, comprimentos, agrupamento, temperatura, queda de tensão e características da alimentação.</div>
-<h3>2. Planta baixa (opcional)</h3>
-<label>Selecionar arquivo da planta</label><input id="plantFile" type="file" accept=".pdf,.png,.jpg,.jpeg">
-<p class="small" id="plantInfo">Nesta versão, o nome do arquivo será registrado; a leitura automática da planta será implementada em etapa futura.</p>
+<h3>2. Planta esquemática automática e editável</h3>
+<p class="help">A planta é uma representação preliminar em blocos, baseada nos ambientes e dimensões cadastrados. Não representa paredes, portas, janelas nem rotas reais em escala.</p>
+<div class="actions"><button onclick="generatePlan()">Gerar / atualizar planta</button><button class="secondary" onclick="clearPlanPoints()">Limpar pontos</button></div>
+<div id="planCanvas" class="plan-canvas"><span>Cadastre os ambientes e toque em “Gerar planta”.</span></div>
+<div class="grid">
+<div><label>Ambiente para inserir ponto</label><select id="pointRoom"><option value="">Gere a planta primeiro</option></select></div>
+<div><label>Tipo de ponto</label><select id="pointType"><option value="T">Tomada</option><option value="L">Iluminação</option><option value="I">Interruptor</option><option value="D">Ponto dedicado</option></select></div>
+</div>
+<div class="actions"><button class="secondary" onclick="addPlanPoint()">Adicionar ponto à planta</button></div>
+<h3>3. Importar planta de referência</h3>
+<label>Selecionar imagem da planta (PNG ou JPG)</label><input id="plantFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+<p class="small" id="plantInfo">A imagem será exibida como referência visual. O aplicativo não reconhece automaticamente paredes, escala ou circuitos.</p>
+<div id="importedPlan" class="hidden" style="background:#fff;padding:8px;border-radius:8px;overflow:auto"></div>
+<h3>4. Lista preliminar de materiais</h3>
+<p class="help">As quantidades iniciais são estimativas editáveis. Cabos, eletrodutos e proteções exigem definição de trajetos, circuitos e dimensionamento técnico.</p>
+<div class="actions"><button onclick="generateMaterials()">Gerar lista de materiais</button><button class="secondary" onclick="materialsToQuote()">Levar custo ao orçamento</button></div>
+<div id="materialsList"></div><div class="total" id="materialsSummary">A lista ainda não foi gerada.</div>
 <div class="actions"><button onclick="saveProject()">Salvar projeto</button><button class="secondary" onclick="printProject()">Relatório / PDF</button></div>
 </section>
 
@@ -172,16 +195,57 @@ function renderRooms(){const host=$('roomsContainer');host.innerHTML='';selected
 function removeEquip(roomName,index){const r=selectedRooms.get(roomName);if(r){r.equipment.splice(index,1);renderRooms();updateTotals();}}
 function projectCalc(){let total=0,count=0;selectedRooms.forEach(r=>r.equipment.forEach(e=>{if(e.checked){total+=(Number(e.watts)||0)*(Number(e.qty)||0);count+=Number(e.qty)||0;}}));return {total,count,rooms:selectedRooms.size};}
 function updateTotals(){const t=projectCalc();$('projectTotals').innerHTML=`Potência total selecionada: <strong>${t.total.toLocaleString('pt-BR')} W</strong><br><span class="small">${(t.total/1000).toFixed(2).replace('.',',')} kW • ${t.rooms} ambientes • ${t.count} equipamentos (unidades)</span>`;}
-function projectData(){const t=projectCalc();return {id:currentProjectId||Date.now(),name:$('projNome').value||'Projeto sem nome',client:$('projCliente').value,address:$('projEndereco').value,type:$('projTipo').value,voltage:$('projTensao').value,obs:$('projObs').value,plant:$('plantFile').files[0]?.name||$('plantInfo').dataset.filename||'',rooms:Array.from(selectedRooms.values()).map(r=>JSON.parse(JSON.stringify(r))),totalW:t.total,equipmentCount:t.count,date:new Date().toLocaleString('pt-BR')};}
+function projectData(){const t=projectCalc();return {id:currentProjectId||Date.now(),name:$('projNome').value||'Projeto sem nome',client:$('projCliente').value,address:$('projEndereco').value,type:$('projTipo').value,voltage:$('projTensao').value,obs:$('projObs').value,plant:$('plantFile').files[0]?.name||$('plantInfo').dataset.filename||'',planPoints:planPoints,materials:materialItems,rooms:Array.from(selectedRooms.values()).map(r=>JSON.parse(JSON.stringify(r))),totalW:t.total,equipmentCount:t.count,date:new Date().toLocaleString('pt-BR')};}
 function saveProject(){if(!selectedRooms.size)return alert('Selecione pelo menos um ambiente.');const p=projectData();const arr=getStore('ei_projects');const ix=arr.findIndex(x=>x.id===p.id);if(ix>=0)arr[ix]=p;else arr.unshift(p);setStore('ei_projects',arr);currentProjectId=p.id;alert('Projeto salvo neste navegador.');}
-function openProject(id){const p=getStore('ei_projects').find(x=>x.id===id);if(!p)return;currentProjectId=p.id;$('projNome').value=p.name||'';$('projCliente').value=p.client||'';$('projEndereco').value=p.address||'';$('projTipo').value=p.type||'Residencial';$('projTensao').value=p.voltage||'127/220';$('projObs').value=p.obs||'';$('plantInfo').dataset.filename=p.plant||'';$('plantInfo').textContent=p.plant?'Arquivo registrado anteriormente: '+p.plant:'Nesta versão, o nome do arquivo será registrado; a leitura automática da planta será implementada em etapa futura.';selectedRooms=new Map((p.rooms||[]).map(r=>[r.name,r]));renderEnvironmentList();renderRooms();updateTotals();showTab('projeto');}
-function projectReport(p){let rows='';(p.rooms||[]).forEach(r=>{rows+=`<h3>${esc(r.name)}</h3><p>Dimensões: ${esc(r.length||'—')} m × ${esc(r.width||'—')} m</p><ul>`;(r.equipment||[]).filter(e=>e.checked).forEach(e=>rows+=`<li>${esc(e.name)} — ${e.qty} un. × ${e.watts} W = ${(e.qty*e.watts).toLocaleString('pt-BR')} W (${esc(e.voltage)} V)</li>`);rows+='</ul>';});return `<h2>Projeto: ${esc(p.name)}</h2><p><b>Cliente:</b> ${esc(p.client)}<br><b>Endereço:</b> ${esc(p.address)}<br><b>Tipo:</b> ${esc(p.type)}<br><b>Tensão de referência:</b> ${esc(p.voltage)} V</p><h3>Resumo das cargas cadastradas</h3><p><b>${(p.totalW||0).toLocaleString('pt-BR')} W (${((p.totalW||0)/1000).toFixed(2)} kW)</b></p>${rows}<p><b>Observações:</b> ${esc(p.obs)}</p><p><b>Planta:</b> ${esc(p.plant||'Não anexada')}</p><hr><p><b>Importante:</b> Este documento apresenta cadastro preliminar de ambientes e cargas informadas. Não é projeto executivo nem comprovação de conformidade com a ABNT NBR 5410. O dimensionamento de condutores, circuitos e dispositivos de proteção exige dados adicionais e validação de profissional habilitado.</p>`;}
+function openProject(id){const p=getStore('ei_projects').find(x=>x.id===id);if(!p)return;currentProjectId=p.id;$('projNome').value=p.name||'';$('projCliente').value=p.client||'';$('projEndereco').value=p.address||'';$('projTipo').value=p.type||'Residencial';$('projTensao').value=p.voltage||'127/220';$('projObs').value=p.obs||'';$('plantInfo').dataset.filename=p.plant||'';$('plantInfo').textContent=p.plant?'Arquivo registrado anteriormente: '+p.plant:'Nesta versão, o nome do arquivo será registrado; a leitura automática da planta será implementada em etapa futura.';selectedRooms=new Map((p.rooms||[]).map(r=>[r.name,r]));planPoints=p.planPoints||[];materialItems=p.materials||[];renderEnvironmentList();renderRooms();updateTotals();generatePlan();renderPlanPoints();renderMaterials();showTab('projeto');}
+function projectReport(p){let rows='';(p.rooms||[]).forEach(r=>{rows+=`<h3>${esc(r.name)}</h3><p>Dimensões: ${esc(r.length||'—')} m × ${esc(r.width||'—')} m</p><ul>`;(r.equipment||[]).filter(e=>e.checked).forEach(e=>rows+=`<li>${esc(e.name)} — ${e.qty} un. × ${e.watts} W = ${(e.qty*e.watts).toLocaleString('pt-BR')} W (${esc(e.voltage)} V)</li>`);rows+='</ul>';});return `<h2>Projeto: ${esc(p.name)}</h2><p><b>Cliente:</b> ${esc(p.client)}<br><b>Endereço:</b> ${esc(p.address)}<br><b>Tipo:</b> ${esc(p.type)}<br><b>Tensão de referência:</b> ${esc(p.voltage)} V</p><h3>Resumo das cargas cadastradas</h3><p><b>${(p.totalW||0).toLocaleString('pt-BR')} W (${((p.totalW||0)/1000).toFixed(2)} kW)</b></p>${rows}<h3>Planta esquemática</h3><p>${(p.planPoints||[]).length} pontos inseridos. Representação preliminar, não em escala.</p><h3>Lista preliminar de materiais</h3><ul>${(p.materials||[]).map(m=>'<li>'+esc(m.name)+': '+m.qty+' '+esc(m.unit)+' — '+esc(m.note)+'</li>').join('')}</ul><p><b>Observações:</b> ${esc(p.obs)}</p><p><b>Planta:</b> ${esc(p.plant||'Não anexada')}</p><hr><p><b>Importante:</b> Este documento apresenta cadastro preliminar de ambientes e cargas informadas. Não é projeto executivo nem comprovação de conformidade com a ABNT NBR 5410. O dimensionamento de condutores, circuitos e dispositivos de proteção exige dados adicionais e validação de profissional habilitado.</p>`;}
 function printProject(){const p=projectData();$('printContent').innerHTML=projectReport(p);$('printArea').classList.add('active');window.print();$('printArea').classList.remove('active');}
 function imprimirOrcamento(){const q=quoteData();$('printContent').innerHTML=`<h2>Orçamento de serviços elétricos</h2><p><b>Cliente:</b> ${esc(q.cliente)}<br><b>Endereço:</b> ${esc(q.endereco)}<br><b>Serviço:</b> ${esc(q.servico)}</p><p>Mão de obra: ${money(q.calc.labor)}<br>Materiais: ${money(q.calc.mat)}<br>Subtotal: ${money(q.calc.subtotal)}<br>Desconto: ${money(q.calc.discount)}</p><h2>Valor final: ${money(q.calc.total)}</h2>`;$('printArea').classList.add('active');window.print();$('printArea').classList.remove('active');}
 function whatsappOrcamento(){const q=quoteData();const msg=`*ORÇAMENTO - ELETRO INTELIGENTE*%0ACliente: ${encodeURIComponent(q.cliente)}%0AEndereço: ${encodeURIComponent(q.endereco)}%0AServiço: ${encodeURIComponent(q.servico)}%0AValor final: ${encodeURIComponent(money(q.calc.total))}`;window.open('https://wa.me/?text='+msg,'_blank');}
-$('plantFile').addEventListener('change',e=>{const f=e.target.files[0];$('plantInfo').textContent=f?'Arquivo selecionado: '+f.name+' (somente nome registrado nesta versão).':'Nenhum arquivo selecionado.';});
+
+let planPoints=[];
+let materialItems=[];
+let importedImage='';
+function generatePlan(){
+ const host=$('planCanvas');host.innerHTML='';const sel=$('pointRoom');sel.innerHTML='<option value="">Selecione o ambiente</option>';
+ if(!selectedRooms.size){host.textContent='Selecione pelo menos um ambiente.';return;}
+ selectedRooms.forEach((r,name)=>{const o=document.createElement('option');o.value=name;o.textContent=name;sel.appendChild(o);
+  const d=document.createElement('div');d.className='plan-room';const area=Number(r.length||0)*Number(r.width||0);
+  d.innerHTML='<strong>'+esc(name)+'</strong><div style="font-size:11px">'+(area?area.toFixed(2).replace('.',',')+' m²':'medidas pendentes')+'</div><div class="plan-points" data-room="'+esc(name)+'"></div>';host.appendChild(d);
+ });renderPlanPoints();
+}
+function renderPlanPoints(){document.querySelectorAll('.plan-points').forEach(box=>{box.innerHTML='';planPoints.filter(p=>p.room===box.dataset.room).forEach(p=>{const b=document.createElement('span');b.className='plan-point';b.textContent=p.type;b.title=p.label;box.appendChild(b);});});}
+function addPlanPoint(){const room=$('pointRoom').value;if(!room)return alert('Gere a planta e selecione um ambiente.');const type=$('pointType').value;const names={T:'Tomada',L:'Iluminação',I:'Interruptor',D:'Ponto dedicado'};planPoints.push({room,type,label:names[type]});renderPlanPoints();}
+function clearPlanPoints(){planPoints=[];renderPlanPoints();}
+function generateMaterials(){
+ let area=0;selectedRooms.forEach(r=>{area+=(Number(r.length)||0)*(Number(r.width)||0);});
+ const count=t=>planPoints.filter(p=>p.type===t).length;
+ const rows=[
+ ['Caixa 4x2',count('T')+count('I'),'un.','Estimativa pelos pontos cadastrados'],
+ ['Módulo de tomada',count('T'),'un.','Estimativa pelos pontos cadastrados'],
+ ['Módulo de interruptor',count('I'),'un.','Estimativa pelos pontos cadastrados'],
+ ['Ponto de iluminação',count('L'),'un.','Estimativa pelos pontos cadastrados'],
+ ['Ponto dedicado',count('D'),'un.','Estimativa pelos pontos cadastrados'],
+ ['Eletroduto corrugado',Math.ceil(area*0.8),'m','Estimativa inicial por área; medir rotas'],
+ ['Condutor 1,5 mm²',Math.ceil(area*1.8),'m','Estimativa inicial; confirmar circuitos e cores'],
+ ['Condutor 2,5 mm²',Math.ceil(area*2.5),'m','Estimativa inicial; confirmar circuitos e cores'],
+ ['Quadro de distribuição',selectedRooms.size?1:0,'un.','Quantidade preliminar; dimensionamento pendente'],
+ ['Disjuntores',0,'un.','Pendente de divisão e cálculo dos circuitos'],
+ ['Dispositivo DR',0,'un.','Pendente de avaliação normativa e projeto'],
+ ['DPS',0,'un.','Pendente de avaliação da alimentação e projeto']
+ ];
+ materialItems=rows.map((r,i)=>({id:i,name:r[0],qty:r[1],unit:r[2],note:r[3],price:0}));renderMaterials();
+}
+function renderMaterials(){const host=$('materialsList');host.innerHTML='';if(!materialItems.length){host.textContent='Nenhum material gerado.';return;}
+ materialItems.forEach((m,i)=>{const d=document.createElement('div');d.className='mat-row';d.innerHTML='<div class="mat-name"><b>'+esc(m.name)+'</b><div class="small">'+esc(m.note)+'</div></div><div><label>Quantidade</label><input type="number" min="0" step="0.1" value="'+m.qty+'" onchange="editMaterial('+i+',\'qty\',this.value)"></div><div><label>Unidade</label><select onchange="editMaterial('+i+',\'unit\',this.value)"><option '+(m.unit==='un.'?'selected':'')+'>un.</option><option '+(m.unit==='m'?'selected':'')+'>m</option><option '+(m.unit==='kit'?'selected':'')+'>kit</option><option '+(m.unit==='rolo'?'selected':'')+'>rolo</option></select></div><div><label>Preço unit. R$</label><input type="number" min="0" step="0.01" value="'+m.price+'" onchange="editMaterial('+i+',\'price\',this.value)"></div>';host.appendChild(d);});
+ const total=materialItems.reduce((a,m)=>a+(Number(m.qty)||0)*(Number(m.price)||0),0);$('materialsSummary').innerHTML='<b>'+materialItems.length+' itens</b> • Custo informado: <strong>'+money(total)+'</strong><br><span class="small">Itens com quantidade zero ou proteções pendentes precisam ser definidos pelo responsável técnico.</span>';
+}
+function editMaterial(i,k,v){if(!materialItems[i])return;materialItems[i][k]=k==='unit'?v:Math.max(0,Number(v)||0);renderMaterials();}
+function materialsToQuote(){if(!materialItems.length)return alert('Gere a lista de materiais primeiro.');const total=materialItems.reduce((a,m)=>a+(Number(m.qty)||0)*(Number(m.price)||0),0);$('materiais').value=total.toFixed(2);gerarOrcamento();showTab('orcamento');alert('Custo dos materiais enviado ao orçamento. Confira os valores antes de salvar.');}
+function previewImportedPlan(file){const host=$('importedPlan');if(!file){host.classList.add('hidden');return;}if(!['image/png','image/jpeg'].includes(file.type)){alert('Escolha uma imagem PNG ou JPG. PDF não é interpretado nesta versão.');return;}const reader=new FileReader();reader.onload=()=>{importedImage=reader.result;host.classList.remove('hidden');host.innerHTML='<img alt="Planta de referência" src="'+importedImage+'" style="display:block;max-width:100%;height:auto;margin:auto"><p style="color:#334155;font-size:12px">Imagem de referência. A escala e a geometria devem ser conferidas manualmente.</p>';};reader.readAsDataURL(file);}
+
+$('plantFile').addEventListener('change',e=>{const f=e.target.files[0];$('plantInfo').textContent=f?'Imagem selecionada: '+f.name:'Nenhuma imagem selecionada.';previewImportedPlan(f);});
 renderEnvironmentList();renderRooms();updateTotals();gerarOrcamento();
 </script>
 </body>
 </html>
-
