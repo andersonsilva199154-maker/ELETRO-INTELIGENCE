@@ -1,199 +1,124 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eletro Inteligente</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc}
-.container{max-width:1000px;margin:auto}
-h1{color:#38bdf8;font-size:25px}
-h2{font-size:20px;color:#38bdf8;margin-top:25px}
-h3{font-size:16px;color:#bae6fd}
-p{color:#cbd5e1;line-height:1.5}
-.card{background:#1e293b;padding:14px;border-radius:10px;margin:12px 0;border:1px solid #334155}
-label{display:block;margin:10px 0 5px;color:#cbd5e1}
-input,select{width:100%;padding:11px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:white}
-button{background:#0284c7;color:white;border:0;border-radius:7px;padding:11px;margin:4px 2px;cursor:pointer;font-weight:bold}
-button.secondary{background:#475569}button.danger{background:#b91c1c}button.success{background:#15803d}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.equip{background:#334155;border-radius:8px;padding:10px;margin:5px 0}
-.equip button{font-size:12px;padding:7px}
-.small{font-size:12px;color:#cbd5e1}
-.valor{font-size:22px;font-weight:bold;color:#38bdf8}
-.item-circuito{background:#334155;padding:12px;border-radius:8px;margin:9px 0}
-.quadro{background:#cbd5e1;color:#111827;padding:14px;border-radius:8px}
-.modulo{background:#e2e8f0;color:#111827;border:2px solid #64748b;padding:10px 5px;text-align:center;border-radius:4px;font-size:12px;min-width:75px}
-.modulo strong{display:block;font-size:17px}
-.linha-quadro{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
-.aviso{background:#713f12;color:#fef3c7;padding:12px;border-radius:8px;line-height:1.5;font-size:13px}
-.ok{color:#86efac}
-hr{border:0;border-top:1px solid #475569;margin:15px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #475569;text-align:left}
-</style>
-</head>
-<body>
-<div class="container">
-<h1>⚡ ELETRO INTELIGENTE</h1>
-<p>Projeto elétrico residencial, levantamento de cargas e organização automática de circuitos.</p>
+<h3>4. Planta esquemática automática - por ambiente</h3>
+<label>Escolha o ambiente para gerar a planta:</label>
+<select id="planta-ambiente"></select>
+<label>Largura do ambiente em metros</label>
+<input id="planta-largura" type="number" value="4">
+<label>Comprimento do ambiente em metros</label>
+<input id="planta-comprimento" type="number" value="3">
+<button onclick="gerarPlantaDoAmbiente()">GERAR PLANTA DESTE AMBIENTE</button>
+<div id="planta-saida" style="border:1px solid #999;padding:10px;margin-top:10px;min-height:220px;background:#fff"></div>
+<p style="font-size:13px">Dica: a planta desenha só o ambiente que você escolheu. Se mudar para Cozinha, ela limpa e desenha só a Cozinha.</p>
 
-<div class="card">
-<h2>Identificação do projeto</h2>
-<label>Nome do projeto</label><input id="p-nome" placeholder="Ex: Residência Silva">
-<label>Cliente</label><input id="p-cliente">
-<label>Endereço</label><input id="p-endereco">
-<label>Tensão de referência da instalação</label>
-<select id="p-tensao"><option value="127">127 V</option><option value="220" selected>220 V</option><option value="380">380 V</option></select>
-<label>Configuração da alimentação</label>
-<select id="p-fases"><option value="monofasica">Monofásica</option><option value="bifasica" selected>Bifásica</option><option value="trifasica">Trifásica</option></select>
-</div>
+<h3>5. Importar planta de referência</h3>
+<input type="file" id="foto-planta" accept="image/*" onchange="mostrarFotoPlanta(event)">
+<div id="foto-planta-preview"></div>
 
-<div class="card">
-<h2>1. Ambientes do projeto</h2>
-<p>Selecione os ambientes que farão parte da instalação.</p>
-<div id="lista-ambientes"></div>
-<button onclick="adicionarAmbiente()">+ Adicionar ambiente</button>
-</div>
+<h3>6. Quadro de distribuição</h3>
+<button onclick="gerarQuadro()">GERAR QUADRO</button>
+<div id="quadro-saida" style="border:1px solid #999;padding:10px;margin-top:10px;background:#f8fafc"></div>
 
-<div class="card">
-<h2>2. Catálogo de equipamentos</h2>
-<label>Ambiente onde será instalado</label><select id="ambiente-atual"></select>
-<div id="catalogo"></div>
-<hr><h3>Adicionar equipamento personalizado</h3>
-<label>Nome do equipamento</label><input id="custom-nome" placeholder="Ex: Forno elétrico">
-<div class="grid">
-<div><label>Potência (W)</label><input id="custom-pot" type="number" min="1"></div>
-<div><label>Tensão</label><select id="custom-tensao"><option value="127">127 V</option><option value="220">220 V</option><option value="380">380 V</option></select></div>
-<div><label>Fator de potência</label><input id="custom-fp" type="number" min="0.1" max="1" step="0.01" value="1"></div>
-<div><label>Categoria</label><select id="custom-tipo"><option value="TUG">Tomada de uso geral</option><option value="TUE">Uso específico</option><option value="ILUMINACAO">Iluminação</option></select></div>
-</div>
-<button onclick="adicionarPersonalizado()">Adicionar equipamento</button>
-</div>
-
-<div class="card">
-<h2>3. Resumo das potências</h2>
-<div class="grid">
-<div><p>Potência instalada</p><div class="valor" id="pot-total">0 W</div></div>
-<div><p>Quantidade de equipamentos</p><div class="valor" id="qtd-total">0</div></div>
-</div>
-<div id="resumo-ambientes"></div>
-<div class="aviso">A potência instalada representa a soma das cargas cadastradas. A demanda deverá ser calculada posteriormente conforme os critérios aplicáveis ao projeto.</div>
-</div>
-
-<div class="card">
-<h2>4. Distribuição automática dos circuitos</h2>
-<p>O sistema cria uma proposta inicial. Você poderá transferir equipamentos, criar circuitos e reorganizar as cargas.</p>
-<button class="success" onclick="gerarCircuitos()">GERAR CIRCUITOS AUTOMATICAMENTE</button>
-<div id="resumo-circuitos"></div>
-<button onclick="novoCircuito()">+ Criar circuito manual</button>
-</div>
-
-<div class="card">
-<h2>5. Quadro de distribuição</h2>
-<p>Representação organizacional dos componentes e circuitos cadastrados.</p>
-<div id="quadro" class="quadro">Nenhum circuito gerado.</div>
-<div class="aviso" style="margin-top:12px">A representação visual é uma prévia de organização. Não constitui diagrama executivo de ligação. A seleção de disjuntores, DR, DPS, barramentos e condutores exige dimensionamento técnico e verificação da instalação.</div>
-</div>
-
-<div class="card">
-<h2>6. Lista de materiais</h2><div id="materiais"></div>
-</div>
-<div class="card"><h2>7. Verificação do projeto</h2><div id="validacao"></div></div>
-</div>
+<h3>7. Lista preliminar de materiais</h3>
+<button onclick="gerarLista()">GERAR LISTA DE MATERIAIS</button>
+<div id="lista-saida" style="border:1px solid #999;padding:10px;margin-top:10px;background:#fff"></div>
+<button onclick="salvarProjeto()">SALVAR PROJETO EM MEUS REGISTROS</button>
 
 <script>
-"use strict";
-const CATALOGO = [
-{nome:"Lâmpada LED",pot:12,tensao:127,fp:.92,tipo:"ILUMINACAO"},
-{nome:"Lâmpada LED 18 W",pot:18,tensao:127,fp:.92,tipo:"ILUMINACAO"},
-{nome:"Tomada de uso geral",pot:100,tensao:127,fp:1,tipo:"TUG"},
-{nome:"TV",pot:150,tensao:127,fp:.95,tipo:"TUG"},
-{nome:"Ventilador",pot:120,tensao:127,fp:.90,tipo:"TUG"},
-{nome:"Geladeira",pot:250,tensao:127,fp:.85,tipo:"TUG"},
-{nome:"Micro-ondas",pot:1300,tensao:127,fp:.95,tipo:"TUE"},
-{nome:"Máquina de lavar",pot:1000,tensao:127,fp:.90,tipo:"TUE"},
-{nome:"Forno elétrico",pot:2000,tensao:220,fp:1,tipo:"TUE"},
-{nome:"Chuveiro",pot:5500,tensao:220,fp:1,tipo:"TUE"},
-{nome:"Ar-condicionado 9000 BTUs",pot:900,tensao:220,fp:.92,tipo:"TUE"},
-{nome:"Ar-condicionado 12000 BTUs",pot:1300,tensao:220,fp:.92,tipo:"TUE"},
-{nome:"Ar-condicionado 18000 BTUs",pot:1800,tensao:220,fp:.92,tipo:"TUE"},
-{nome:"Ar-condicionado 24000 BTUs",pot:2400,tensao:220,fp:.92,tipo:"TUE"},
-{nome:"Bomba d'água",pot:750,tensao:220,fp:.85,tipo:"TUE"},
-{nome:"Cooktop elétrico",pot:5000,tensao:220,fp:1,tipo:"TUE"},
-{nome:"Torneira elétrica",pot:4500,tensao:220,fp:1,tipo:"TUE"},
-{nome:"Iluminação externa",pot:100,tensao:127,fp:.92,tipo:"ILUMINACAO"}
-];
-const AMBIENTES_PADRAO=["Sala de estar","Sala de jantar","Cozinha","Quarto","Banheiro","Área de serviço","Garagem","Área externa"];
-let projeto={ambientes:[],circuitos:[]};
-let proximoId=1;
-function elemento(id){return document.getElementById(id)}
-function numero(valor){const n=Number(valor);return Number.isFinite(n)?n:0}
-function escapar(valor){return String(valor).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function criarAmbiente(nome){return{id:proximoId++,nome,largura:4,comprimento:3,equipamentos:[]}}
-AMBIENTES_PADRAO.forEach(nome=>projeto.ambientes.push(criarAmbiente(nome)));
-function potenciaAmbiente(amb){return amb.equipamentos.reduce((t,e)=>t+e.pot*e.qtd,0)}
-function potenciaProjeto(){return projeto.ambientes.reduce((t,a)=>t+potenciaAmbiente(a),0)}
-function quantidadeProjeto(){return projeto.ambientes.reduce((t,a)=>t+a.equipamentos.reduce((s,e)=>s+e.qtd,0),0)}
-function todasAsCargas(){let r=[];projeto.ambientes.forEach(a=>a.equipamentos.forEach(e=>r.push({id:e.id,ambienteId:a.id,ambiente:a.nome,nome:e.nome,tipo:e.tipo,pot:e.pot,qtd:e.qtd,tensao:e.tensao,fp:e.fp})));return r}
-
-function renderAmbientes(){
- let html="";
- projeto.ambientes.forEach(a=>{
- html+=`<div class="equip"><h3>${escapar(a.nome)}</h3>
- <div class="grid">
- <div><label>Largura (m)</label><input type="number" min="0.1" step="0.1" value="${a.largura}" onchange="alterarDimensao(${a.id},'largura',this.value)"></div>
- <div><label>Comprimento (m)</label><input type="number" min="0.1" step="0.1" value="${a.comprimento}" onchange="alterarDimensao(${a.id},'comprimento',this.value)"></div>
- </div><p>Área: <b>${(a.largura*a.comprimento).toFixed(2)} m²</b></p><p>Potência: <b>${potenciaAmbiente(a)} W</b></p>
- ${a.equipamentos.map(e=>`<div class="equip"><b>${escapar(e.nome)}</b><p class="small">${e.pot} W | ${e.tensao} V | ${e.tipo}</p>
- <label>Quantidade</label><input type="number" min="1" step="1" value="${e.qtd}" onchange="alterarQuantidade(${a.id},${e.id},this.value)">
- <label>Circuito</label><select onchange="transferirCircuito(${a.id},${e.id},this.value)"><option value="">Não distribuído</option>
- ${projeto.circuitos.map(c=>`<option value="${c.id}" ${e.circuitoId===c.id?"selected":""}>${escapar(c.nome)}</option>`).join("")}</select>
- <button class="danger" onclick="removerEquipamento(${a.id},${e.id})">Remover</button></div>`).join("")}
- <button class="danger" onclick="removerAmbiente(${a.id})">Remover ambiente</button></div>`;
- });
- elemento("lista-ambientes").innerHTML=html;atualizarSelectAmbiente();atualizarResumo();
+function atualizarSelectPlanta(){
+  var sel = document.getElementById('planta-ambiente');
+  if(!sel) return;
+  sel.innerHTML = '';
+  projeto.ambientes.forEach(function(amb, idx){
+    var opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = amb.nome;
+    sel.appendChild(opt);
+  });
 }
-function adicionarAmbiente(){const n=prompt("Nome do novo ambiente:");if(!n||!n.trim())return;projeto.ambientes.push(criarAmbiente(n.trim()));renderTudo()}
-function removerAmbiente(id){if(!confirm("Deseja remover este ambiente e seus equipamentos?"))return;projeto.ambientes=projeto.ambientes.filter(a=>a.id!==id);sincronizarCircuitos();renderTudo()}
-function alterarDimensao(id,campo,v){const a=projeto.ambientes.find(x=>x.id===id),n=numero(v);if(!a||n<=0){alert("Informe uma dimensão válida.");renderAmbientes();return}a[campo]=n;renderAmbientes()}
-function atualizarSelectAmbiente(){const s=elemento("ambiente-atual"),old=s.value;s.innerHTML=projeto.ambientes.map(a=>`<option value="${a.id}">${escapar(a.nome)}</option>`).join("");if(projeto.ambientes.some(a=>String(a.id)===old))s.value=old}
-function renderCatalogo(){let h="";const cats={ILUMINACAO:"Iluminação",TUG:"Tomadas e equipamentos gerais",TUE:"Equipamentos de uso específico"};Object.keys(cats).forEach(tipo=>{h+=`<h3>${cats[tipo]}</h3><div class="grid">`;CATALOGO.filter(x=>x.tipo===tipo).forEach(item=>{let i=CATALOGO.indexOf(item);h+=`<div class="equip"><b>${escapar(item.nome)}</b><p class="small">${item.pot} W | ${item.tensao} V</p><button onclick="adicionarDoCatalogo(${i})">+ Adicionar</button></div>`});h+="</div>"});elemento("catalogo").innerHTML=h}
-function adicionarDoCatalogo(i){const a=projeto.ambientes.find(x=>x.id===Number(elemento("ambiente-atual").value));if(!a){alert("Selecione um ambiente.");return}const item=CATALOGO[i];if(!item)return;const existente=a.equipamentos.find(e=>e.nome===item.nome&&e.tensao===item.tensao);if(existente)existente.qtd++;else a.equipamentos.push({...item,id:proximoId++,qtd:1,circuitoId:null});renderTudo()}
-function adicionarPersonalizado(){const nome=elemento("custom-nome").value.trim(),pot=numero(elemento("custom-pot").value),tensao=numero(elemento("custom-tensao").value),fp=numero(elemento("custom-fp").value),tipo=elemento("custom-tipo").value,a=projeto.ambientes.find(x=>x.id===Number(elemento("ambiente-atual").value));if(!a||!nome||pot<=0||fp<=0||fp>1){alert("Confira o nome, a potência e o fator de potência.");return}a.equipamentos.push({id:proximoId++,nome,pot,tensao,fp,tipo,qtd:1,circuitoId:null});elemento("custom-nome").value="";elemento("custom-pot").value="";elemento("custom-fp").value="1";renderTudo()}
-function alterarQuantidade(aid,eid,v){const a=projeto.ambientes.find(x=>x.id===aid),e=a?.equipamentos.find(x=>x.id===eid),q=Math.floor(numero(v));if(!e||q<1){alert("A quantidade mínima é 1.");renderTudo();return}e.qtd=q;renderTudo()}
-function removerEquipamento(aid,eid){const a=projeto.ambientes.find(x=>x.id===aid);if(!a)return;a.equipamentos=a.equipamentos.filter(e=>e.id!==eid);projeto.circuitos.forEach(c=>c.cargas=c.cargas.filter(id=>id!==eid));renderTudo()}
-function atualizarResumo(){elemento("pot-total").textContent=potenciaProjeto()+" W";elemento("qtd-total").textContent=quantidadeProjeto();elemento("resumo-ambientes").innerHTML=projeto.ambientes.map(a=>`<div class="equip"><b>${escapar(a.nome)}</b><p>${a.largura} x ${a.comprimento} m</p><b>${potenciaAmbiente(a)} W</b></div>`).join("")}
-function criarCircuito(nome,tipo){const c={id:proximoId++,nome,tipo,cargas:[]};projeto.circuitos.push(c);return c}
-function gerarCircuitos(){
- const cargas=todasAsCargas();if(!cargas.length){alert("Adicione equipamentos antes de gerar os circuitos.");return}
- projeto.circuitos=[];
- let contador=1;
- const luz=cargas.filter(c=>c.tipo==="ILUMINACAO");
- if(luz.length){const c=criarCircuito("C"+contador+" - Iluminação","ILUMINACAO");c.cargas=luz.map(x=>x.id);contador++}
- projeto.ambientes.forEach(a=>{const lista=a.equipamentos.filter(e=>e.tipo==="TUG");if(lista.length){const c=criarCircuito("C"+contador+" - TUG "+a.nome,"TUG");c.cargas=lista.map(e=>e.id);contador++}});
- projeto.ambientes.forEach(a=>a.equipamentos.filter(e=>e.tipo==="TUE").forEach(e=>{const c=criarCircuito("C"+contador+" - "+e.nome,"TUE");c.cargas=[e.id];contador++}));
- sincronizarCircuitos();renderTudo();
+function gerarPlantaDoAmbiente(){
+  atualizarSelectPlanta();
+  var idx = Number(document.getElementById('planta-ambiente').value);
+  var amb = projeto.ambientes[idx];
+  var larg = Number(document.getElementById('planta-largura').value) || 4;
+  var comp = Number(document.getElementById('planta-comprimento').value) || 3;
+  var pot = calcularPotenciaAmbiente(amb);
+  var html = '<b>Planta - '+amb.nome+' - '+larg+' x '+comp+' m - Potência: '+pot+' W</b>';
+  html += '<div style="border:3px solid #111;width:320px;height:220px;position:relative;margin-top:10px;background:#f0fdf4">';
+  html += '<div style="position:absolute;top:4px;left:6px;font-size:12px">'+amb.nome+'</div>';
+  html += '<div style="position:absolute;bottom:4px;right:6px;font-size:12px">'+larg+' m x '+comp+' m</div>';
+  var posTop = 30;
+  amb.equipamentos.forEach(function(eq){
+    for(var q=0;q<eq.qtd;q++){
+      html += '<div style="position:absolute;top:'+posTop+'px;left:20px;font-size:13px;border:1px solid #111;padding:2px 6px;background:#fff">'+eq.simbolo+' '+eq.nome+' - '+eq.pot+' W</div>';
+      posTop += 28;
+      if(posTop>170){ posTop=30; }
+    }
+  });
+  if(amb.equipamentos.length===0){ html += '<div style="position:absolute;top:90px;left:20px">Nenhum equipamento neste ambiente. Adicione pelo catálogo.</div>'; }
+  html += '</div>';
+  html += '<div style="margin-top:8px;font-size:13px">Legenda: ○ = Luz | ⊕ = Tomada | ♨ = Chuveiro | ❄ = Ar-condicionado</div>';
+  document.getElementById('planta-saida').innerHTML = html;
 }
-function sincronizarCircuitos(){const cargas=todasAsCargas();cargas.forEach(carga=>{const e=projeto.ambientes.find(a=>a.id===carga.ambienteId).equipamentos.find(x=>x.id===carga.id);e.circuitoId=null;projeto.circuitos.forEach(c=>{if(c.cargas.includes(e.id))e.circuitoId=c.id})});projeto.circuitos.forEach(c=>c.cargas=c.cargas.filter(id=>cargas.some(x=>x.id===id)))}
-function transferirCircuito(aid,eid,cid){const a=projeto.ambientes.find(x=>x.id===aid),e=a?.equipamentos.find(x=>x.id===eid);if(!e)return;projeto.circuitos.forEach(c=>c.cargas=c.cargas.filter(id=>id!==eid));if(cid){const destino=projeto.circuitos.find(c=>c.id===Number(cid));if(destino){destino.cargas.push(eid);e.circuitoId=destino.id}}else e.circuitoId=null;renderTudo()}
-function novoCircuito(){const n=prompt("Nome do circuito:","Novo circuito");if(!n||!n.trim())return;criarCircuito(n.trim(),"MANUAL");renderTudo()}
-function renomearCircuito(id){const c=projeto.circuitos.find(x=>x.id===id);if(!c)return;const n=prompt("Novo nome do circuito:",c.nome);if(n&&n.trim()){c.nome=n.trim();renderTudo()}}
-function removerCircuito(id){const c=projeto.circuitos.find(x=>x.id===id);if(!c)return;if(!confirm("Remover este circuito? As cargas ficarão sem distribuição."))return;projeto.circuitos=projeto.circuitos.filter(x=>x.id!==id);sincronizarCircuitos();renderTudo()}
-function cargasDoCircuito(c){return todasAsCargas().filter(x=>c.cargas.includes(x.id))}
-function calcularCircuito(c){const cargas=cargasDoCircuito(c),watts=cargas.reduce((s,x)=>s+x.pot*x.qtd,0),tensoes=[...new Set(cargas.map(x=>x.tensao))],va=cargas.reduce((s,x)=>s+x.pot*x.qtd/x.fp,0);return{cargas,watts,VA:va,corrente:tensoes.length===1?va/tensoes[0]:null,tensoes}}
-function renderCircuitos(){
- if(!projeto.circuitos.length){elemento("resumo-circuitos").innerHTML="<p>Nenhum circuito criado. Clique em gerar circuitos automaticamente.</p>";return}
- let h="";projeto.circuitos.forEach(c=>{const r=calcularCircuito(c);h+=`<div class="item-circuito"><h3>${escapar(c.nome)}</h3><p>Categoria: ${c.tipo}</p><p>Potência: <b>${r.watts} W</b></p><p>Potência aparente estimada: ${r.VA.toFixed(1)} VA</p><p>Tensão: ${r.tensoes.length===1?r.tensoes[0]+" V":"Múltiplas tensões"}</p><p>Corrente estimada: <b>${r.corrente===null?"Não calculada: tensões diferentes":r.corrente.toFixed(2)+" A"}</b></p><h3>Cargas neste circuito</h3>${r.cargas.length?r.cargas.map(x=>`<div class="small">${escapar(x.ambiente)} — ${escapar(x.nome)} (${x.qtd} x ${x.pot} W)</div>`).join(""):"<p>Nenhuma carga atribuída.</p>"}<button onclick="renomearCircuito(${c.id})">Editar nome</button><button class="danger" onclick="removerCircuito(${c.id})">Excluir circuito</button></div>`});
- const sem=todasAsCargas().filter(x=>!projeto.circuitos.some(c=>c.cargas.includes(x.id)));if(sem.length)h+=`<div class="aviso">Existem ${sem.length} equipamento(s) sem circuito atribuído.</div>`;elemento("resumo-circuitos").innerHTML=h;
+function mostrarFotoPlanta(event){
+  var file = event.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    document.getElementById('foto-planta-preview').innerHTML = '<p>Planta de referência carregada:</p><img src="'+e.target.result+'" style="max-width:100%;border:1px solid #999">';
+  };
+  reader.readAsDataURL(file);
 }
-function renderQuadro(){if(!projeto.circuitos.length){elemento("quadro").innerHTML="Nenhum circuito gerado.";return}let h='<h3 style="color:#111827">QUADRO DE DISTRIBUIÇÃO</h3><div class="linha-quadro"><div class="modulo"><strong>QG</strong>Geral</div><div class="modulo"><strong>DR</strong>Proteção diferencial</div><div class="modulo"><strong>DPS</strong>Proteção contra surtos</div></div><hr><b>Circuitos de saída</b><div class="linha-quadro">';projeto.circuitos.forEach(c=>{const r=calcularCircuito(c);h+=`<div class="modulo"><strong>${escapar(c.nome.split(" - ")[0])}</strong>${r.watts} W<br>${r.tensoes.length===1?r.tensoes[0]+" V":"Tensões variadas"}</div>`});h+='</div><hr><div class="linha-quadro"><div class="modulo"><strong>N</strong>Barramento de neutro</div><div class="modulo"><strong>PE</strong>Barramento de proteção</div></div><p style="font-size:12px;color:#334155">Representação conceitual. Não representa ligações físicas ou dimensionamento final.</p>';elemento("quadro").innerHTML=h}
-function renderMateriais(){const cargas=todasAsCargas();if(!cargas.length){elemento("materiais").innerHTML="Adicione equipamentos para gerar a lista.";return}const ilum=cargas.filter(x=>x.tipo==="ILUMINACAO").reduce((s,x)=>s+x.qtd,0),tom=cargas.filter(x=>x.tipo==="TUG"||x.tipo==="TUE").reduce((s,x)=>s+x.qtd,0),lista=[["Pontos de iluminação cadastrados",ilum],["Equipamentos/pontos de tomada cadastrados",tom],["Circuitos cadastrados",projeto.circuitos.length],["Equipamentos cadastrados",quantidadeProjeto()],["Quadro de distribuição","1 (estimativa)"],["Dispositivos DR","A definir tecnicamente"],["Dispositivos DPS","A definir tecnicamente"],["Disjuntores","A dimensionar"],["Condutores","A dimensionar"],["Barramento de neutro","A dimensionar"],["Barramento de proteção PE","A dimensionar"],["Eletrodutos e acessórios","A levantar pela planta"]];elemento("materiais").innerHTML=`<table><tr><th>Material</th><th>Quantidade / situação</th></tr>${lista.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table><p class="small">Lista preliminar, não quantitativo executivo de materiais.</p>`}
-function renderValidacao(){let avisos=[];if(!elemento("p-nome").value.trim())avisos.push("Informe o nome do projeto.");if(!projeto.ambientes.length)avisos.push("Nenhum ambiente cadastrado.");todasAsCargas().forEach(c=>{if(c.pot<=0)avisos.push(c.nome+": potência inválida.");if(c.qtd<1)avisos.push(c.nome+": quantidade inválida.")});if(projeto.circuitos.length){projeto.circuitos.forEach(c=>{const r=calcularCircuito(c);if(r.tensoes.length>1)avisos.push(c.nome+": possui equipamentos de tensões diferentes.");if(!r.cargas.length)avisos.push(c.nome+": circuito sem cargas.")});const sem=todasAsCargas().filter(c=>!projeto.circuitos.some(x=>x.cargas.includes(c.id)));if(sem.length)avisos.push(sem.length+" carga(s) sem circuito.")}else if(todasAsCargas().length)avisos.push("A distribuição dos circuitos ainda não foi gerada.");elemento("validacao").innerHTML=avisos.length?`<div class="aviso"><b>Pontos para verificar:</b><ul>${avisos.map(x=>`<li>${escapar(x)}</li>`).join("")}</ul></div>`:`<p class="ok">Cadastro básico e distribuição de cargas sem inconsistências identificadas.</p><p class="small">Esta verificação não substitui a análise técnica do projeto elétrico.</p>`}
-function renderTudo(){renderAmbientes();renderCircuitos();renderQuadro();renderMateriais();renderValidacao()}
-elemento("p-nome").addEventListener("input",renderValidacao);
-renderCatalogo();renderTudo();
+function gerarQuadro(){
+  calcularProjeto();
+  var tensao = Number(document.getElementById('p-tensao').value);
+  var html = '<b>QUADRO DE DISTRIBUIÇÃO - '+document.getElementById('p-nome').value+'</b><br>';
+  html += '<div style="border:2px solid #111;padding:10px;margin-top:8px;background:#fff">Disjuntor Geral | DR Geral 30 mA | DPS 275 V<br><br>';
+  var num = 1;
+  projeto.ambientes.forEach(function(amb){
+    var pot = calcularPotenciaAmbiente(amb);
+    if(pot===0) return;
+    var corr = pot / (tensao * 0.92);
+    var disj = '16 A';
+    var cabo = '2,5 mm2';
+    if(corr>16){ disj='20 A'; cabo='4 mm2'; }
+    if(corr>20){ disj='32 A'; cabo='6 mm2'; }
+    html += 'Circuito '+num+' - '+amb.nome+' - '+pot+' W - Disjuntor '+disj+' - Cabo '+cabo+' - Neutro + Terra<br>';
+    num++;
+  });
+  html += '<br>Barramento Neutro | Barramento Terra | Identificação de circuitos</div>';
+  document.getElementById('quadro-saida').innerHTML = html;
+}
+function gerarLista(){
+  calcularProjeto();
+  var totalCabos = 0;
+  var totalTomadas = 0;
+  var totalLampadas = 0;
+  var html = '<b>LISTA PRELIMINAR DE MATERIAIS</b><br><br>';
+  projeto.ambientes.forEach(function(amb){
+    amb.equipamentos.forEach(function(eq){
+      html += amb.nome+' - '+eq.nome+' - Qtd '+eq.qtd+'<br>';
+      if(eq.nome.indexOf('Tomada')>=0){ totalTomadas += eq.qtd; }
+      if(eq.nome.indexOf('Lâmpada')>=0){ totalLampadas += eq.qtd; }
+      totalCabos += eq.qtd * 8;
+    });
+  });
+  html += '<br>Cabo 2,5 mm2 estimado: '+totalCabos+' metros (8 m por ponto)<br>';
+  html += 'Tomadas totais: '+totalTomadas+' unidades<br>';
+  html += 'Lâmpadas totais: '+totalLampadas+' unidades<br>';
+  html += 'Disjuntores: conforme quadro acima<br>';
+  html += 'DR 30 mA: 1 unidade geral<br>';
+  html += 'DPS 275 V: 2 unidades<br>';
+  html += 'Eletroduto 20 mm: estimado conforme metragem da planta<br>';
+  document.getElementById('lista-saida').innerHTML = html;
+}
+function salvarProjeto(){
+  calcularProjeto();
+  var dados = {nome:document.getElementById('p-nome').value, cliente:document.getElementById('p-cliente').value, endereco:document.getElementById('p-endereco').value, ambientes:projeto.ambientes, data:new Date().toLocaleString()};
+  var salvos = [];
+  try{ salvos = JSON.parse(localStorage.getItem('meus_projetos') || '[]'); }catch(e){ salvos=[]; }
+  salvos.push(dados);
+  localStorage.setItem('meus_projetos', JSON.stringify(salvos));
+  alert('Projeto salvo em Meus Registros!');
+  atualizarSelectPlanta();
+}
+atualizarSelectPlanta();
 </script>
-</body>
-</html>
