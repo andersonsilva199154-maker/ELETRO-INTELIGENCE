@@ -3,46 +3,812 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=devicewidth, initial-scale=1.0">
-<title>App Eletricista - Completo</title>
+<meta name="theme-color" content="#0f172a">
+<title>Eletro Inteligente - Atualização com
+orçamento e iluminação</title>
 <style>
-body{font-family:Arial,sansserif;background:#f1f5f9;margin:0;padding:0}
-header{background:#2563eb;color:#fff;padding:1
-6px;text-align:center}
-header h1{margin:0;font-size:22px}
-header p{margin:4px 0 0;fontsize:13px;opacity:0.9}
-.tabs{display:flex;background:#fff;box-shadow:0
-1px 3px rgba(0,0,0,0.1)}
-.tabs
-button{flex:1;padding:14px;border:none;backgrou
-nd:#fff;font-weight:bold;cursor:pointer}.tabs
-button.ativo{background:#2563eb;color:#fff}
-.aba{display:none;padding:14px;maxwidth:800px;margin:auto}
-.aba.ativo{display:block}
-.card{background:#fff;borderradius:16px;padding:14px;margin-top:12px;boxshadow:0 1px 3px rgba(0,0,0,0.08)}
-input,select{width:100%;padding:10px;border:1px
-solid #ddd;border-radius:10px;margin:6px 0;boxsizing:border-box}
-button{cursor:pointer}
-.btnazul{background:#2563eb;color:#fff;border:none;
-padding:12px;borderradius:20px;width:100%;font-weight:bold;margintop:8px}
-.btn-branco{background:#fff;border:1px solid
-#ddd;padding:12px;borderradius:20px;width:100%;font-weight:bold;margintop:8px}
-.tagrec{background:#bbf7d0;color:#15803d;fontsize:11px;padding:3px 8px;borderradius:10px;font-weight:bold}
-.card-ambiente{border:1px solid #e2e8f0;borderradius:16px;padding:14px;margintop:12px;background:#fff}
-.card-ambiente-info{display:flex;gap:8px;margintop:8px;font-size:12px;color:#475569;flexwrap:wrap}
-.card-ambiente-info
-span{background:#f1f5f9;padding:4px
-10px;border-radius:20px}
+:root{--bg:#0f172a;--panel:#17243b;--
+panel2:#1e2d46;--line:#334155;--text:#f8fafc;--
+muted:#a8b6c9;--yellow:#facc15;--
+green:#22c55e;--red:#f87171}
+{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--
+text);font-family:Arial,sans-serif;line-height:1.45}
+header{padding:20px 16px 14px;textalign:center;background:#111c31;borderbottom:1px solid var(--line)}h1{margin:0;color:var(--yellow);font-size:25px}
+header p{margin:5px 0 0;color:var(--muted);fontsize:13px}
+nav{display:flex;gap:7px;padding:12px;overflowx:auto;background:#111c31;position:sticky;top:0;
+z-index:5}
+nav button{white-space:nowrap;flex:1;minwidth:max-content}
+main{maxwidth:1000px;margin:auto;padding:14px}
+.panel{display:none;background:var(--
+panel);border:1px solid var(--line);borderradius:14px;padding:16px;margin-bottom:18px}
+.panel.active{display:block}
+h2{font-size:20px;margin:0 0 14px;color:var(--
+yellow)}
+h3{font-size:16px;margin:14px 0 8px}
+p.help,.muted{color:var(--muted);font-size:13px}
+label{display:block;fontsize:13px;color:#dbe5f2;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;b
+order-radius:8px;border:1px solid
+#475569;background:#0d1729;color:white;fontsize:15px}
+input[type=checkbox]{width:auto;accentcolor:var(--yellow);transform:scale(1.15);marginright:7px}
+button{border:0;border-radius:9px;padding:11px
+14px;font-size:14px;fontweight:bold;background:var(--
+yellow);color:#172033;cursor:pointer}
+button.secondary{background:#334155;color:whi
+te}
+button.danger{background:#7f1d1d;color:white}
+button.green{background:#15803d;color:white}
+button:active{opacity:.8}
+.grid{display:grid;grid-templatecolumns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;gap:9px;flex-wrap:wrap;alignitems:center}.row>{flex:1}
+.card{background:var(--panel2);border:1px solid
+var(--line);borderradius:10px;padding:12px;margin:10px 0}
+.env-grid{display:grid;grid-templatecolumns:repeat(2,minmax(0,1fr));gap:8px}
+.env-option{display:flex;alignitems:center;background:#22334e;padding:10px;
+border-radius:8px;font-size:14px}
+.equip-row{display:grid;grid-templatecolumns:1.5fr .65fr .8fr .75fr;gap:7px;alignitems:end;margin:9px
+0;padding:9px;background:#17243b;borderradius:8px}
+.equip-row label{margin:0;font-size:11px}
+.equip-row input,.equip-row
+select{padding:8px;font-size:13px}
+.equip-row .equip-name{align-self:center;fontsize:13px}
+.total{background:#0c1729;border:1px solid#475569;borderradius:10px;padding:13px;margin:12px 0}
+.total strong{color:var(--yellow);font-size:20px}
+.notice{border-left:4px solid var(--
+yellow);padding:9px
+11px;background:#332e19;color:#fef3c7;fontsize:12px;border-radius:5px;margin:12px 0}
+.saved-item{border:1px solid var(--
+line);padding:12px;border-radius:9px;margin:8px
+0;background:#1b2a42}
+.small{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:7px;flexwrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--
+line);margin:16px 0}
+@media(max-width:600px)
+{main{padding:10px}.panel{padding:12px}.grid{gr
+id-template-columns:1fr}.equip-row{gridtemplate-columns:1.2fr .7fr .8fr}.equip-row
+.voltage{grid-column:1/3}.equip-row
+.remove{grid-column:3}.env-grid{grid-templatecolumns:1fr 1fr}nav button{padding:10px}}
+@media print{
+body{background:white!important;color:black!
+important}
+header,nav,main>.panel:not(#printArea),#printAre
+a button{display:none!important}
+main{padding:0;max-width:none}
+#printArea{display:block!important;border:0!
+important;background:white!
+important;color:black!important}
+#printArea h2,#printArea h3{color:black!
+important}
+#printContent{color:black!important}
+}
+.plan-canvas{display:flex;flexwrap:wrap;gap:8px;background:#f8fafc;color:#0f
+172a;padding:10px;border-radius:9px;minheight:130px;overflow:auto}
+.plan-room{position:relative;flex:1 1 135px;minwidth:125px;min-height:115px;border:2px solid
+#334155;background:#dbeafe;color:#0f172a;pad
+ding:8px;border-radius:3px}
+.plan-room strong{font-size:12px}.planpoints{display:flex;flexwrap:wrap;gap:5px;margin-top:8px}
+.plan-point{width:27px;height:27px;borderradius:50%;display:grid;placeitems:center;background:#facc15;border:1px
+solid #92400e;color:#111827;font-size:11px;fontweight:bold}
+.mat-row{display:grid;grid-templatecolumns:1.3fr .7fr .7fr .8fr;gap:7px;alignitems:end;background:#22334e;padding:9px;bor
+der-radius:8px;margin:7px 0}
+.mat-row label{font-size:11px;margin:0 0
+4px}.mat-row input,.mat-row
+select{padding:8px;font-size:13px}@media(max-width:600px){.mat-row{gridtemplate-columns:1fr 1fr}.mat-row .matname{grid-column:1/-1}}
+.engine-grid{display:grid;grid-templatecolumns:repeat(2,minmax(0,1fr));gap:10px}
+.circuit-card{background:#22334e;border:1px
+solid #475569;borderradius:9px;padding:10px;margin:8px 0}
+.circuit-card
+strong{color:#facc15}.board{background:#e2e8f
+0;color:#0f172a;padding:14px;borderradius:10px;overflow:auto}
+.board-row{display:flex;gap:8px;flexwrap:wrap;align-items:stretch}.boarddevice{background:#fff;border:2px solid
+#334155;border-radius:6px;padding:8px;minwidth:95px;text-align:center;font-size:12px}
+.board-device b{display:block;fontsize:13px}.busbar{background:#cbd5e1;border:1
+px solid #64748b;padding:7px;margintop:8px;border-radius:5px;font-size:12px}
+@media(max-width:600px){.engine-grid{gridtemplate-columns:1fr}}
+/* NOVO VISUAL AMBIENTES IGUAL
+REFERENCIA */
+.env-card{border:1px solid #334155;borderradius:14px;padding:12px;background:#1e2d46;
+margin-top:8px}
+.env-card-top{display:flex;justify-content:spacebetween;align-items:center}
+.env-card-info{display:flex;gap:6px;flexwrap:wrap;margin-top:8px}
+.env-card-info
+span{background:#0d1729;padding:4px
+10px;border-radius:20px;fontsize:12px;color:#dbe5f2}
 .chip-equip{border:1px solid
-#dbeafe;background:#eff6ff;padding:10px;border
--radius:12px;margin:4px;display:inline-block;textalign:center;min-width:95px;cursor:pointer}
-.chip-equip.sel{background:#2563eb;color:#fff}
-.chip-equip b{display:block;font-size:13px}.chip-equip small{font-size:11px}
-.btn-remover{background:#fff;border:1px solid
-#fecaca;color:#dc2626;padding:8px;borderradius:20px;width:100%;margin-top:10px}
-.pill{background:#eff6ff;color:#2563eb;padding:4
-px 10px;border-radius:20px;fontsize:12px;display:inline-block;margin:2px}
-.resumo-box{background:#fef9c3;borderradius:12px;padding:12px;margin-top:12px}
-.quadro-real{background:#d1d5db;border:3px
-solid #111;border-radius:10px;padding:14px;maxwidth:520px;margin:auto}
-.dpsbox{background:#f97316;color:#fff;padding:10px
-6px;border-radius:6px;text
+#60a5fa;background:#eff6ff;color:#111827;padd
+ing:8px;borderradius:12px;margin:4px;display:inline-block;textalign:center;min-width:92px;font-size:12px}
+.chipequip.sel{background:#2563eb;color:#fff;bordercolor:#2563eb}
+.quadro-real{background:#d1d5db;border:4px
+solid #334155;borderradius:12px;padding:14px;color:#0f172a;maxwidth:640px;margin:auto}
+.dpsreal{background:#f97316;color:#fff;padding:10px
+6px;border-radius:6px;textalign:center;flex:1;font-size:12px;fontweight:bold;border:2px solid #7c2d12}
+.dr-real{background:#fff;border:2px solid
+#111;border-radius:8px;padding:10px;textalign:center;margin-top:12px}
+.disj-real{background:#fff;border:2px solid
+#111;border-radius:6px;padding:8px;textalign:center;flex:1;min-width:72px}
+.alavancareal{background:#111;height:16px;width:7px;mar
+gin:6px auto;border-radius:2px}
+</style>
+</head>
+<body>
+<header><h1>Õ Eletro Inteligente</
+h1><p>Orçamentos, projetos elétricos e
+organização de serviços • Atualização 07</p></
+header>
+<nav>
+<button
+onclick="showTab('orcamento')">Orçamentos</
+button>
+<button class="secondary"
+onclick="showTab('projeto')">Projetos elétricos</
+button>
+<button class="secondary"
+onclick="showTab('registros')">Meus registros</
+button>
+</nav><main>
+<section id="orcamento" class="panel active">
+<h2>Gerador de orçamento</h2>
+<div class="grid">
+<div><label>Identificação do orçamento</
+label><input id="tituloOrcamento"
+placeholder="Ex.: Orçamento 001 - Instalação
+residencial"></div>
+<div><label>Telefone / WhatsApp do cliente</
+label><input id="telefoneCliente" type="tel"
+placeholder="DDD + número"></div>
+<div><label>Nome do cliente</label><input
+id="cliente" placeholder="Nome do cliente"></
+div>
+<div><label>Endereço</label><input
+id="endereco" placeholder="Endereço da
+obra"></div>
+</div>
+<div class="grid"><div><label>Tipo de serviço</
+label><selectid="tipoServico"><option>Instalação elétrica</
+option><option>Manutenção elétrica</
+option><option>Reforma / adequação</
+option><option>Montagem de quadro</
+option><option>Instalação de equipamentos</
+option><option>Inspeção / diagnóstico</
+option><option>Outro</option></select></div></
+div>
+<label>Descrição do serviço</label><textarea
+id="servico" rows="2" placeholder="Descreva o
+serviço a executar"></textarea>
+<div class="grid">
+<div><label>Forma de cálculo da mão de obra</
+label><select id="modoMao"
+onchange="atualizarModo()"><option
+value="auto">Calcular pelas horas</
+option><option value="manual">Informar valor
+manual</option></select></div>
+<div><label>Valor da hora por profissional (R)</label><input id="maoManual" type="number"
+min="0" step="0.01" value="0"
+oninput="gerarOrcamento()"></div>
+</div>
+<p class="help">As horas representam o tempo
+de trabalho de cada profissional. Ex.: 2
+profissionais trabalhando 8 horas cada = 16
+horas-homem.</p>
+<div class="grid">
+<div><label>Custo dos materiais (R$`)</
+label><input id="materiais" type="number"
+min="0" step="0.01" value="0"
+oninput="gerarOrcamento()"></div>
+<div><label>Desconto (%)</label><input
+id="desconto" type="number" min="0" max="100"
+step="0.1" value="0"
+oninput="gerarOrcamento()"></div>
+</div>
+<div class="total"
+id="resultadoOrcamento">Preencha os dadospara calcular o orçamento.</div>
+<div class="actions"><button
+onclick="salvarOrcamento()">Salvar
+orçamento</button><button class="secondary"
+onclick="imprimirOrcamento()">Imprimir / PDF</
+button><button class="green"
+onclick="whatsappOrcamento()">Enviar pelo
+WhatsApp</button></div>
+</section>
+<section id="projeto" class="panel">
+<h2>Projeto elétrico inteligente</h2>
+<p class="help">Cadastre o projeto, selecione os
+ambientes e marque os equipamentos. As
+potências iniciais são referências editáveis, não
+substituem os dados de placa dos
+equipamentos.</p>
+<div class="grid">
+<div><label>Nome do projeto</label><input
+id="projNome" placeholder="Ex.: ResidênciaSilva"></div>
+<div><label>Cliente</label><input
+id="projCliente" placeholder="Nome do
+cliente"></div>
+<div><label>Endereço</label><input
+id="projEndereco" placeholder="Endereço da
+instalação"></div>
+<div><label>Tipo de instalação</label><select
+id="projTipo"><option>Residencial</
+option><option>Comercial</
+option><option>Industrial</
+option><option>Outro</option></select></div>
+<div><label>Tensão de referência da
+instalação</label><select
+id="projTensao"><option
+value="127/220">127/220 V</option><option
+value="220">220 V</option><option
+value="127">127 V</option><option
+value="380/220">380/220 V</option><option
+value="Outro">Outra / definir depois</option></select></div>
+<div><label>Observações</label><input
+id="projObs" placeholder="Informações
+adicionais"></div>
+</div>
+<hr>
+<h3>1. Selecione os ambientes do projeto</h3>
+<div class="env-grid" id="environmentList"></div>
+<div class="row" style="margin-top:10px">
+<div><label>Adicionar ambiente personalizado</
+label><input id="customRoom" placeholder="Ex.:
+Quarto de hóspedes"></div>
+<div style="align-self:end"><button
+class="secondary"
+onclick="addCustomRoom()">Adicionar
+ambiente</button></div>
+</div>
+<div id="roomsContainer"></div>
+<div class="total" id="projectTotals">
+Potência total selecionada: <strong>0 W</strong><br><span class="small">0,00 kW • 0,00
+kVA estimados • 0 ambientes • 0
+equipamentos</span>
+</div>
+<div class="notice">A potência total é uma soma
+de cargas cadastradas. Ela ainda não representa
+demanda calculada nem dimensionamento
+final. Para dimensionar circuitos, condutores e
+proteções serão necessários dados adicionais,
+como método de instalação, comprimentos,
+agrupamento, temperatura, queda de tensão e
+características da alimentação.</div>
+<h3>2. Planta esquemática automática e
+editável - desenho real de planta elétrica</h3>
+<p class="help">Agora com desenho real: parede
+grossa, porta com arco, janela, ponto de luz no
+teto com X, tomada na parede, interruptor S. É
+uma representação funcional preliminar, não um
+desenho arquitetônico em escala nem rota
+executiva de eletrodutos.</p><div class="actions"><button
+onclick="generatePlan()">Gerar / atualizar
+planta</button><button class="secondary"
+onclick="clearPlanPoints()">Limpar pontos</
+button></div>
+<div id="planCanvas" class="plancanvas"><span>Cadastre os ambientes e toque
+em “Gerar planta”.</span></div>
+<div id="plantaRealSaida" style="margintop:12px"></div>
+<div class="grid">
+<div><label>Ambiente para inserir ponto</
+label><select id="pointRoom"><option
+value="">Gere a planta primeiro</option></
+select></div>
+<div><label>Tipo de ponto</label><select
+id="pointType"><option value="T">Tomada</
+option><option value="L">Iluminação</
+option><option value="I">Interruptor</
+option><option value="D">Ponto dedicado</option></select></div>
+</div>
+<div class="actions"><button class="secondary"
+onclick="addPlanPoint()">Adicionar ponto à
+planta</button></div>
+<h3>3. Importar planta de referência</h3>
+<label>Selecionar imagem da planta (PNG ou
+JPG)</label><input id="plantFile" type="file"
+accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+<p class="small" id="plantInfo">A imagem é
+exibida como referência visual; esta versão não
+extrai automaticamente paredes, escala ou
+símbolos da imagem.</p>
+<div id="importedPlan" class="hidden"
+style="background:#fff;padding:8px;borderradius:8px;overflow:auto"></div>
+<h3>4. Dados técnicos para estudo dos
+circuitos</h3>
+<p class="help">Preencha os dados conhecidos.
+O aplicativo apresenta uma proposta preliminarde separação e corrente de projeto. A seleção
+final de cabos e proteções depende também de
+dados de curto-circuito, esquema de
+aterramento, condições reais de instalação e
+verificação normativa.</p>
+<div class="engine-grid">
+<div><label>Método de instalação (referência)</
+label><select id="installMethod"
+onchange="updateEngineering()"><option
+value="pendente">Ainda não definido</
+option><option value="A1">A1 - condutores em
+eletroduto em parede termicamente isolante</
+option><option value="B1">B1 - condutores
+isolados em eletroduto em parede</
+option><option value="B2">B2 - cabo multipolar
+em eletroduto</option><option value="C">C -
+cabos diretamente fixados / método C</
+option><option value="D">D - cabos em
+eletroduto enterrado</option><option
+value="E">E - cabos multipolares ao ar</option></select></div>
+<div><label>Material do condutor</label><select
+id="conductorMaterial"
+onchange="updateEngineering()"><option
+value="Cobre">Cobre</option><option
+value="Alumínio">Alumínio</option></select></
+div>
+<div><label>Temperatura ambiente (°C)</
+label><input id="ambientTemp" type="number"
+min="-10" max="80" value="30"
+oninput="updateEngineering()"></div>
+<div><label>Quantidade de circuitos
+agrupados</label><input id="groupingCount"
+type="number" min="1" value="1"
+oninput="updateEngineering()"></div>
+<div><label>Comprimento estimado do circuito
+mais longo (m)</label><input id="circuitLength"
+type="number" min="0" step="0.5"
+placeholder="Informe em metros"
+oninput="updateEngineering()"></div><div><label>Queda de tensão limite adotada
+(%)</label><input id="voltageDropLimit"
+type="number" min="1" max="10" step="0.1"
+value="4" oninput="updateEngineering()"></div>
+<div><label>Fator de potência de referência</
+label><input id="powerFactor" type="number"
+min="0.1" max="1" step="0.01" value="1"
+oninput="updateEngineering()"></div>
+<div><label>Esquema de aterramento</
+label><select id="earthingSystem"
+onchange="updateEngineering()"><option
+value="Pendente">Ainda não definido</
+option><option value="TT">TT</option><option
+value="TN-S">TN-S</option><option value="TNC-S">TN-C-S</option><option value="TN-C">TNC</option><option value="IT">IT</option></
+select></div>
+</div>
+<div class="actions"><button
+onclick="generateCircuits()">Propor divisãoautomática dos circuitos</button><button
+class="secondary"
+onclick="updateEngineering()">Atualizar
+estudo</button></div>
+<div id="engineeringSummary"
+class="total">Preencha as cargas para visualizar
+o estudo preliminar.</div>
+<div id="circuitsList"></div>
+<h3>5. Quadro de distribuição - montagem real
+com DPS, DR e disjuntores desenhados</h3>
+<p class="help">A disposição acompanha a
+quantidade de circuitos propostos. Agora com
+desenho de quadro real: DPS laranjas, DR com
+botão de teste, disjuntores com alavanca,
+barramentos neutro e terra.</p>
+<div id="distributionBoard" class="board">Gere a
+divisão preliminar dos circuitos para visualizar o
+quadro.</div>
+<h3>6. Lista preliminar de materiais</h3>
+<p class="help">As quantidades iniciais sãoestimativas editáveis. Cabos, eletrodutos e
+proteções exigem definição de trajetos, circuitos
+e dimensionamento técnico.</p>
+<div class="actions"><button
+onclick="generateMaterials()">Gerar lista de
+materiais</button><button class="secondary"
+onclick="materialsToQuote()">Levar custo ao
+orçamento</button></div>
+<div id="materialsList"></div><div class="total"
+id="materialsSummary">A lista ainda não foi
+gerada.</div>
+<div class="actions"><button
+onclick="saveProject()">Salvar projeto</
+button><button class="secondary"
+onclick="printProject()">Relatório / PDF</
+button></div>
+</section>
+<section id="registros" class="panel">
+<h2>Meus registros</h2><h3>Orçamentos salvos</h3><div
+id="quotesList"></div>
+<hr><h3>Projetos salvos</h3><div
+id="projectsList"></div>
+</section>
+<section id="printArea" class="panel">
+<h2>Relatório - Eletro Inteligente</h2><div
+id="printContent"></div>
+</section>
+</main>
+<script>
+const $=id=&gt;document.getElementById(id);
+const money=n=&gt;(Number(n)||
+0).toLocaleString('pt-BR',
+{style:'currency',currency:'BRL'}); const
+esc=s=&gt;String(s??'').replace(/[&&lt;&gt;\"']/
+g,c=&gt;
+({'&':'&amp;','&lt;':'&lt;','&gt;':'&gt;','\"':'&quot;',"'":'&#39;
+'}[c])); const defaultRooms=['Sala de estar','Salade jantar','Quarto','Suíte','Banheiro','Cozinha','Área
+de
+serviço','Varanda','Garagem','Corredor','Escritório','Á
+rea externa']; const equipmentCatalog={ 'Sala de
+estar':[['Lâmpada LED 9 W',9,127],['Lâmpada LED
+12 W',12,127],['Painel LED 24 W',24,127],
+['Televisão',150,127],['Ar-condicionado 9.000
+BTU/h',900,220],['Ventilador',120,127],['Roteador
+/ modem',20,127]], 'Sala de jantar':[['Lâmpada
+LED 9 W',9,127],['Lâmpada LED 12 W',12,127],
+['Painel LED 24 W',24,127],['Luminária
+decorativa',100,127],['Ventilador',120,127]],
+'Quarto':[['Lâmpada LED 9 W',9,127],['Lâmpada
+LED 12 W',12,127],['Painel LED 24 W',24,127],
+['Televisão',150,127],['Ar-condicionado 9.000
+BTU/h',900,220],['Ventilador',120,127],
+['Computador',300,127]], 'Suíte':[['Lâmpada LED 9
+W',9,127],['Lâmpada LED 12 W',12,127],['Painel
+LED 24 W',24,127],['Televisão',150,127],['Arcondicionado 12.000 BTU/h',1200,220],['Ventilador',120,127]], 'Banheiro':[['Lâmpada LED
+9 W',9,127],['Painel LED 24 W',24,127],['Chuveiro
+elétrico',5500,220],['Secador de
+cabelo',1500,127]], 'Cozinha':[['Lâmpada LED 12
+W',12,127],['Painel LED 24 W',24,127],
+['Geladeira',500,127],['Micro-ondas',1500,127],
+['Forno elétrico',2000,220],['Cooktop
+elétrico',3000,220],['Lava-louças',1500,220],
+['Coifa / exaustor',200,127],
+['Bebedouro',150,127]], 'Área de serviço':
+[['Lâmpada LED 12 W',12,127],['Painel LED 24
+W',24,127],['Máquina de lavar roupas',1000,127],
+['Secadora de roupas',2500,220],['Ferro
+elétrico',1200,127],['Tanquinho',500,127]],
+'Varanda':[['Lâmpada LED 12 W',12,127],['Refletor
+LED 50 W',50,127],['Ventilador',120,127],
+['Churrasqueira elétrica',2000,220]], 'Garagem':
+[['Lâmpada LED 12 W',12,127],['Refletor LED 50
+W',50,127],['Carregador veicular
+(wallbox)',7000,220],['Portãoautomático',500,220],['Bomba / compressor
+pequeno',1000,220]], 'Corredor':[['Lâmpada LED 9
+W',9,127],['Lâmpada LED 12 W',12,127],
+['Luminária / iluminação',100,127]], 'Escritório':
+[['Lâmpada LED 12 W',12,127],['Painel LED 24
+W',24,127],['Computador',300,127],
+['Impressora',500,127],['Ar-condicionado 9.000
+BTU/h',900,220]], 'Área externa':[['Refletor LED 50
+W',50,127],['Lâmpada LED 12 W',12,127],['Bomba
+d’água',750,220],['Iluminação externa',100,127]] };
+let selectedRooms=new Map(); let
+currentProjectId=null; function showTab(id)
+{document.querySelectorAll('main&gt;.panel').for
+Each(p=&gt;p.classList.remove('active'));$
+(id).classList.add('active');document.querySelect
+orAll('nav
+button').forEach(b=>b.classList.add('secondary'))
+;const idx={orcamento:0,projeto:1,registros:2}
+[id];document.querySelectorAll('nav button')
+[idx].classList.remove('secondary');if(id==='registros')renderSaved();}
+function atualizarModo(){$
+('manualBox').classList.toggle('hidden',$
+('modoMao').value!'manual');gerarOrcamento();}
+function quoteCalc(){const mode=$
+('modoMao').value;const
+labor=mode==='manual'?(+ $
+('maoManual').value||0):(+ $
+('profissionais').value||0)*(+ $
+('quantidade').value||0)(+ $('horas').value||0)*(+ $
+('valorHora').value||0);const mat=+$
+('materiais').value||0;const
+subtotal=labor+mat;const
+disc=Math.min(100,Math.max(0,+$
+('desconto').value||0));return
+{labor,mat,subtotal,discount:subtotaldisc/
+100,total:subtotal*(1-disc/100),disc};}
+function gerarOrcamento(){const c=quoteCalc();
+$('resultadoOrcamento').innerHTML=<div>Mão
+de obra: <b>{money(c.mat)}</b></div><div>Subtotal: <b>
+{money(c.discount)}</b></div><hr><div>VALOR
+FINAL: <strong>
+latex
+{money(c.total)}&lt;/strong&gt;&lt;/
+div>`;return c;} function quoteData()
+{return {id:Date.now(),titulo:
+('tituloOrcamento').value,telefone:
+('tipoServico').value,cliente:
+('endereco').value,servico:
+('modoMao').value,valorHora:('profissionais').value,quantidade:
+('horas').value,maoManual:
+('materiais').value,desconto:
+latex
+('desconto').value,calc:quoteCalc(),date:n
+ew Date().toLocaleString('pt-BR')};}
+function getStore(k){try{return
+JSON.parse(localStorage.getItem(k)||'[]')}
+catch(e){return []}} function setStore(k,v)
+{localStorage.setItem(k,JSON.stringify(v)
+)} function salvarOrcamento(){const
+q=quoteData();if(!q.cliente&&!q.servico)
+{alert('Informe pelo menos o cliente ou a
+descrição do serviço.');return;}const
+a=getStore('ei_quotes');a.unshift(q);setSt
+ore('ei_quotes',a);alert('Orçamento salvo
+neste navegador.');} function
+loadQuote(id){const
+q=getStore('ei_quotes').find(x=&gt;x.id===id);if(!q)return;
+['tituloOrcamento','telefoneCliente','tipoSe
+rvico','cliente','endereco','servico'].forEach(
+k=&gt;
+(k).value=q[k]||
+('modoMao').value=q.modo||'auto';
+['valorHora','profissionais','quantidade','horas','mao
+Manual','materiais','desconto'].forEach(k=>
+latex
+(k).value=q[k]??'');atualizarModo();showT
+ab('orcamento');} function
+deleteItem(key,id){if(!confirm('Deseja
+excluir este
+registro?'))return;setStore(key,getStore(k
+ey).filter(x=&gt;x.id!
+==id));renderSaved();} function
+renderSaved(){
+('quotesList').innerHTML='';constqs=getStore('ei_quotes');if(!qs.length)
+latex
+('quotesList').innerHTML='&lt;p
+class="muted"&gt;Nenhum orçamento
+salvo.&lt;/p&gt;';qs.forEach(q=&gt;{const
+d=document.createElement('div');d.class
+Name='saved-item';d.innerHTML=`<b&gt;
+{esc(q.titulo||'Orçamento')} —
+{esc(q.tipo||'')} •
+{esc(q.date||'')}</div><b>
+{q.id})">Abrir</button><button class="danger"
+onclick="deleteItem('ei_quotes',
+('quotesList').appendChild(d);});('projectsList').innerHTML='<p
+class="muted">Nenhum projeto salvo.</
+p>';ps.forEach(p=>{const
+d=document.createElement('div');d.className='s
+aved-item';d.innerHTML=<b&gt;${esc(p.name)}</
+b><div class="small">${esc(p.client||'')} • $
+{esc(p.date||'')}</div><div>${(p.totalW||
+0).toLocaleString('pt-BR')} W • $
+{p.rooms?.length||0} ambientes</div><div
+class="actions"><button onclick="openProject($
+{p.id})"&gt;Abrir&lt;/button&gt;&lt;button
+class="danger" onclick="deleteItem('ei_projects',$
+{p.id})">Excluir</button></div>;$
+('projectsList').appendChild(d);});}
+function roomToggle(name,checked){if(checked)
+{if(!selectedRooms.has(name))
+{selectedRooms.set(name,
+{name,length:'',width:'',equipment:[]});const
+catalog=equipmentCatalog[name]||
+[];selectedRooms.get(name).equipment=catalog.map((e,i)=>({id:name+'_'+i,name:e[0],watts:e[1],vo
+ltage:String(e[2]),qty:1,checked:true}));}}else
+selectedRooms.delete(name);renderEnvironment
+List();renderRooms();updateTotals();}
+function renderEnvironmentList(){const host=
+latex
+('environmentList');host.innerHTML='';def
+aultRooms.forEach(name=&gt;{const
+r=selectedRooms.get(name);let
+pot=0;let qtd=0;if(r)
+{r.equipment.forEach(e=&gt;
+{if(e.checked){pot+=(Number(e.watts)||
+0)*(Number(e.qty)||
+0);qtd+=Number(e.qty)||0;}});}const
+area=r&&r.length&&r.width?
+(Number(r.length)*Number(r.width)).toFi
+xed(1):'--';const
+l=document.createElement('label');l.class
+Name='envoption';l.style.display='block';const
+cb=document.createElement('input');cb.t
+ype='checkbox';cb.checked=selectedRooms.has(name);cb.onchange=()=&gt;roo
+mToggle(name,cb.checked);const
+span=document.createElement('span');s
+pan.innerHTML='&lt;b&gt;'+esc(name)
++'&lt;/b&gt;&lt;br&gt;&lt;span
+class="small"&gt;Área: '+area+' m2 •
+Equip: '+qtd+' • '+pot.toLocaleString('ptBR')+' W&lt;/
+span&gt;';l.append(cb,span);host.append
+Child(l);});} function addCustomRoom()
+{const name=
+('customRoom').value.trim();if(!name)return
+alert('Digite o nome do
+ambiente.');if(selectedRooms.has(name))return
+alert('Esse ambiente já foi
+adicionado.');selectedRooms.set(name,
+{name,length:'',width:'',equipment:[['Lâmpada LED
+9 W',9,127],['Lâmpada LED 12 W',12,127],['Painel
+LED 24 W',24,127],['Refletor LED 50
+W',50,127]].map((e,i)=>({id:name+'led'+i,name:e[0
+],watts:e[1],voltage:String(e[2]),qty:1,checked:true}))});
+latex
+('customRoom').value='';renderEnvironme
+ntList();renderRooms();updateTotals();}
+function addEquipment(roomName)
+{const
+r=selectedRooms.get(roomName);if(!
+r)return;r.equipment.push({id:'custom_'+
+Date.now(),name:'Equipamento
+personalizado',watts:0,voltage:'127',qty:1,
+checked:true});renderRooms();updateTot
+als();} function
+updateRoomField(roomName,field,value)
+{const
+r=selectedRooms.get(roomName);if(r)r[fi
+eld]=value;renderEnvironmentList();rende
+rRooms();updateTotals();} function
+updateEquip(roomName,index,field,value
+){const
+r=selectedRooms.get(roomName);if(!
+r)return;const e=r.equipment[index];if(!
+e)return;if(field==='checked')
+{e.checked=value;}else{e[field]=field==='watts'||
+field==='qty'?
+Math.max(0,Number(String(value).replac
+e(',','.'))||0):value;if(field==='watts'||
+field==='qty'){e.checked=true;}}
+renderEnvironmentList();updateTotals();}
+function renderRooms(){const host=
+('roomsContainer');host.innerHTML='';selectedRo
+oms.forEach((r,name)=>{const
+card=document.createElement('div');card.classN
+ame='card';let potAmb=0;let qtdAmb=0;
+(r.equipment||[]).forEach(e=>{if(e.checked)
+{potAmb+=(Number(e.watts)||
+0)*(Number(e.qty)||0);qtdAmb+=Number(e.qty)||
+0;}});let html=<div class="env-card-top"&gt;&lt;h3
+style="margin:0"&gt;${esc(name)}</h3><span
+style="font-size:20px">▾</span></div><div
+class="env-card-info"><span>Área: $
+{r.length&&r.width?
+(Number(r.length)*Number(r.width)).toFixed(1)+'m2':'-- m2'}&lt;/span&gt;&lt;span&gt;Tomadas: $
+{(r.equipment||[]).filter(e=>e.checked).length}
+pts</span><span>Dist. QD: 10 m</
+span><span><b>${potAmb.toLocaleString('ptBR')} VA&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;p
+class="small"&gt;Luz / Tomadas / Equip deste
+ambiente. Ajuste quantidade, potência e tensão;
+as cargas selecionadas entram na soma, planta
+e proposta de circuitos.&lt;/p&gt;&lt;div
+class="grid"&gt;&lt;div&gt;&lt;label&gt;Comprimen
+to (m)&lt;/label&gt;&lt;input type="number"
+min="0" step="0.01" value="${esc(r.length)}"
+onchange="updateRoomField(decodeURICompo
+nent('$
+{encodeURIComponent(name)}'),'length',this.valu
+e)"&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;Largura
+(m)&lt;/label&gt;&lt;input type="number" min="0"
+step="0.01" value="${esc(r.width)}"
+onchange="updateRoomField(decodeURICompo
+nent('${encodeURIComponent(name)}'),'width',this.value
+)"&gt;&lt;/div&gt;&lt;/
+div>;r.equipment.forEach((e,i)=>{html+=<div
+class="equip-row"&gt;&lt;div class="equipname"&gt;&lt;label&gt;&lt;input type="checkbox" $
+{e.checked?'checked':''}
+onchange="updateEquip(decodeURIComponent('
+${encodeURIComponent(name)}'),$
+{i},'checked',this.checked)">${esc(e.name)}&lt;/
+label&gt;&lt;/
+div&gt;&lt;div&gt;&lt;label&gt;Qtd.&lt;/
+label&gt;&lt;input type="number" min="1"
+value="${e.qty}"
+onchange="updateEquip(decodeURIComponent('
+${encodeURIComponent(name)}'),$
+{i},'qty',this.value)"></div><div><label>Potência
+W</label><input type="number" min="0" value="$
+{e.watts}"
+onchange="updateEquip(decodeURIComponent('
+${encodeURIComponent(name)}'),${i},'watts',this.value)"&gt;&lt;/div&gt;&lt;div
+class="voltage"&gt;&lt;label&gt;Tensão&lt;/
+label&gt;&lt;select
+onchange="updateEquip(decodeURIComponent('
+${encodeURIComponent(name)}'),$
+{i},'voltage',this.value)"&gt;&lt;option $
+{e.voltage='127'?'selected':''}>127</
+option><option ${e.voltage==='220'?'selected':''}
+&gt;220&lt;/option&gt;&lt;option $
+{e.voltage==='380'?'selected':''}>380</
+option><option ${e.voltage==='Outro'?'selected':''}
+&gt;Outro&lt;/option&gt;&lt;/select&gt;&lt;/
+div&gt;&lt;div class="remove"&gt;&lt;button
+class="danger"
+onclick="removeEquip(decodeURIComponent('$
+{encodeURIComponent(name)}'),$
+{i})"&gt;Remover&lt;/button&gt;&lt;/div&gt;&lt;/
+div>;});html+=<div class="actions"&gt;&lt;button
+class="secondary"
+onclick="addEquipment(decodeURIComponent('${encodeURIComponent(name)}'))">+ Adicionar
+equipamento</button><button class="danger"
+onclick="roomToggle(decodeURIComponent('$
+{encodeURIComponent(name)}'),false)"&gt;Remo
+ver ambiente&lt;/button&gt;&lt;/div&gt;&lt;div
+class="small"&gt;Área informada: $
+{r.length&&r.width?
+(Number(r.length)Number(r.width)).toFixed(2).re
+place('.',',')+' m²':'não informada'} • Potência deste
+ambiente: ${potAmb.toLocaleString('pt-BR')} W •
+${qtdAmb} unidades</
+div>;card.innerHTML=html;host.appendChild(car
+d);});} function removeEquip(roomName,index)
+{const r=selectedRooms.get(roomName);if(r)
+{r.equipment.splice(index,1);renderEnvironmentLi
+st();renderRooms();updateTotals();}} function
+projectCalc(){ let total=0,count=0;const
+voltageLoads={}; selectedRooms.forEach(r=&gt;
+(r.equipment||[]).forEach(e=&gt;
+{if(e.checked===true){constw=Math.max(0,Number(String(e.watts).replace(',',
+'.'))||
+0),q=Math.max(0,Number(String(e.qty).replace(',','
+.'))||0);total+=w*q;count+=q;const
+v=String(e.voltage||'');voltageLoads[v]=(voltageLo
+ads[v]||0)+w*q;}})); const
+pf=Math.min(1,Math.max(.1,Number($
+('powerFactor')?.value)||1));
+return
+{total,count,rooms:selectedRooms.size,kva:total/
+(1000pf),voltageLoads};
+}
+function updateTotals(){
+const t=projectCalc();
+{t.total.toLocaleString('pt-BR')} W</
+strong><br><span class="small">
+{t.kva.toFixed(2).replace('.',',')} kVA estimados (FPinformado) • {t.count}
+equipamentos/unidades</span><br><span
+class="small">Cargas por tensão:
+('engineeringSummary'))
+{generatePlan();generateCircuits();}
+}
+function classifyLoad(e,room){const
+n=(e.name+' '+room).toLowerCase();if(/chuveiro|
+wallbox|forno elétrico|cooktop|secadora|arcondicionado|bomba|compressor|lava-louças|
+máquina de lavar/.test(n))return 'dedicado';if(/
+luminária|iluminação|lâmpada|painel led|refletor
+led/.test(n))return 'iluminacao';if(/tomada|
+televisão|computador|roteador|ventilador|microondas|geladeira|ferro|coifa|bebedouro|
+impressora|secador/.test(n))return
+'tomadas';return 'avaliar';}
+function buildCircuitProposal(){
+const groups=[];selectedRooms.forEach((r,room)=>{
+const byKind={};
+(r.equipment||[]).forEach(e=>{if(!
+e.checked)return;const watts=(Number(e.watts)||
+0)*(Number(e.qty)||0);if(watts<=0)return;const
+kind=classifyLoad(e,room);const
+base=kind==='dedicado'?'Dedicado •
+'+e.name:kind==='iluminacao'?'Iluminação':kind==
+='tomadas'?'Tomadas de uso geral':'Carga a
+classificar';const key=base+' • '+
+(e.voltage||'tensão a confirmar')+' V';if(!
+byKind[key])byKind[key]={name:key+' —
+'+room,room,kind,watts:0,loads:
+[],voltage:e.voltage};byKind[key].watts+=watts;by
+Kind[key].loads.push(e.name+' ('+e.qty+' un.)');});
+Object.values(byKind).forEach(g=>groups.push(g
+));
+});
+return
+groups.map((g,i)=>({...g,id:i+1,circuit:'C'+String(i+1).padStart(2,'0')}));
+}
+function updateEngineering(){if(!
+('powerFactor').value)||1));const
+volts=Number((
+('installMethod').value==='pendente')missing.pus
+h('método de instalação');if(!
+('earthingSystem').value==='Pendente')missing.p
+ush('esquema de aterramento');
+{t.total.toLocaleString('pt-BR')} W
+(
+{t.kva.toFixed(2).replace('.',',')} kVA (FP
+{current?current.toFixed(2).replace('.',',')+' A em
+'+volts+' V (estimativa monofásicasimplificada)':'não calculada: tensão/
+faseamento precisa ser confirmado'}
+<br><b>Temperatura:</b>
+latex
+{esc(
+('ambientTemp').value)} °C • <b>Agrupamento
+informado:</b>
+latex
+{esc(
+('groupingCount').value)} • <b>Queda limite:</b>
+latex
+{esc(
+('voltageDropLimit').value)}%<br><spanclass="small">Dados pendentes: $
+{missing.length?missing.join(', '):'faltam ainda
+verificações de curto-circuito, proteção contra
+choque, coordenação e dados completos da
+alimentação'}.</span><div class="notice">kVA é
+estimado por W ÷ fator de potência informado.
+A corrente global
